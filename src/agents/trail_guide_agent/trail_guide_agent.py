@@ -25,4 +25,4 @@ agent = project_client.agents.create_version(
         instructions=instructions,
     ),
 )
-print(f"Agent created (id: {agent.id}, name: {agent.name}, version: {agent.version})")
+print(f"Agent created (id: {agent.id}, name: {agent.name}, version: {agent.version})") 
