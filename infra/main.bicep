@@ -1,5 +1,5 @@
-targetScope = 'subscription'
-// targetScope = 'resourceGroup'
+// targetScope = 'subscription'
+targetScope = 'resourceGroup'
 
 @minLength(1)
 @maxLength(64)
@@ -73,7 +73,7 @@ param aiProjectDeploymentsJson string = '''
       "name": "gpt-4.1-mini"
     },
     "sku": {
-      "name": "GlobalStandard",
+      "name": "Standard",
       "capacity": 10
     }
   },
@@ -84,7 +84,7 @@ param aiProjectDeploymentsJson string = '''
       "name": "gpt-4.1"
     },
     "sku": {
-      "name": "GlobalStandard",
+      "name": "Standard",
       "capacity": 10
     }
   }
@@ -120,13 +120,6 @@ var tags = {
   'azd-env-name': environmentName
 }
 
-// Check if resource group exists and create it if it doesn't
-resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
-  name: resourceGroupName
-  location: location
-  tags: tags
-}
-
 // Build dependent resources array conditionally
 // Check if ACR already exists in the user-provided array to avoid duplicates
 var hasAcr = contains(map(aiProjectDependentResources, r => r.resource), 'registry')
@@ -139,7 +132,6 @@ var dependentResources = (enableHostedAgents) && !hasAcr ? union(aiProjectDepend
 
 // AI Project module
 module aiProject 'core/ai/ai-project.bicep' = {
-  scope: rg
   name: 'ai-project'
   params: {
     tags: tags
@@ -158,7 +150,7 @@ module aiProject 'core/ai/ai-project.bicep' = {
 }
 
 // Resources
-output AZURE_RESOURCE_GROUP string = resourceGroupName
+output AZURE_RESOURCE_GROUP string = resourceGroup().name
 output AZURE_AI_ACCOUNT_ID string = aiProject.outputs.accountId
 output AZURE_AI_PROJECT_ID string = aiProject.outputs.projectId
 output AZURE_AI_FOUNDRY_PROJECT_ID string = aiProject.outputs.projectId
